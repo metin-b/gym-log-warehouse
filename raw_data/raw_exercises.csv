@@ -1,0 +1,50 @@
+exercise_id,exercise_name,primary_muscle_group,secondary_muscle_groups,equipment,movement_type,movement_pattern,training_purpose,typical_rep_min,typical_rep_max,difficulty_level,is_bodyweight
+EX0001,Barbell Bench Press,Chest,Triceps;Front Delts,Barbell,Compound,Push,Strength/Hypertrophy,3,12,Intermediate,No
+EX0002,Incline Dumbbell Press,Chest,Triceps;Front Delts,Dumbbell,Compound,Push,Hypertrophy,6,15,Intermediate,No
+EX0003,Machine Chest Press,Chest,Triceps;Front Delts,Machine,Compound,Push,Hypertrophy,8,15,Beginner,No
+EX0004,Cable Chest Fly,Chest,Front Delts,Cable,Isolation,Push,Hypertrophy,10,20,Beginner,No
+EX0005,Push Up,Chest,Triceps;Core,Bodyweight,Compound,Push,Endurance/Hypertrophy,8,40,Beginner,Yes
+EX0006,Barbell Overhead Press,Shoulders,Triceps;Upper Chest,Barbell,Compound,Push,Strength/Hypertrophy,3,10,Intermediate,No
+EX0007,Seated Dumbbell Shoulder Press,Shoulders,Triceps,Dumbbell,Compound,Push,Hypertrophy,6,12,Intermediate,No
+EX0008,Dumbbell Lateral Raise,Shoulders,Upper Traps,Dumbbell,Isolation,Push,Hypertrophy,10,25,Beginner,No
+EX0009,Cable Lateral Raise,Shoulders,Upper Traps,Cable,Isolation,Push,Hypertrophy,12,25,Beginner,No
+EX0010,Rear Delt Fly,Rear Delts,Upper Back,Machine,Isolation,Pull,Hypertrophy,10,25,Beginner,No
+EX0011,Triceps Pushdown,Triceps,Chest,Cable,Isolation,Push,Hypertrophy,8,20,Beginner,No
+EX0012,Overhead Cable Triceps Extension,Triceps,Long Head Triceps,Cable,Isolation,Push,Hypertrophy,10,20,Beginner,No
+EX0013,EZ-Bar Skull Crusher,Triceps,Forearms,EZ-Bar,Isolation,Push,Hypertrophy,8,15,Intermediate,No
+EX0014,Pull Up,Back,Biceps;Rear Delts,Bodyweight,Compound,Pull,Strength/Hypertrophy,3,15,Intermediate,Yes
+EX0015,Assisted Pull Up,Back,Biceps,Machine,Compound,Pull,Strength/Hypertrophy,6,15,Beginner,Yes
+EX0016,Lat Pulldown,Back,Biceps,Cable,Compound,Pull,Hypertrophy,8,15,Beginner,No
+EX0017,Barbell Row,Back,Biceps;Rear Delts,Barbell,Compound,Pull,Strength/Hypertrophy,5,12,Intermediate,No
+EX0018,Seated Cable Row,Back,Biceps;Rear Delts,Cable,Compound,Pull,Hypertrophy,8,15,Beginner,No
+EX0019,Chest Supported Row,Back,Biceps;Rear Delts,Machine,Compound,Pull,Hypertrophy,8,15,Beginner,No
+EX0020,Conventional Deadlift,Back,Hamstrings;Glutes;Forearms,Barbell,Compound,Hinge,Strength,1,8,Advanced,No
+EX0021,Romanian Deadlift,Hamstrings,Glutes;Back,Barbell,Compound,Hinge,Hypertrophy,5,12,Intermediate,No
+EX0022,Dumbbell Curl,Biceps,Forearms,Dumbbell,Isolation,Pull,Hypertrophy,8,20,Beginner,No
+EX0023,Hammer Curl,Biceps,Forearms;Brachialis,Dumbbell,Isolation,Pull,Hypertrophy,8,20,Beginner,No
+EX0024,Preacher Curl,Biceps,Forearms,Machine,Isolation,Pull,Hypertrophy,8,15,Beginner,No
+EX0025,Back Squat,Quads,Glutes;Hamstrings;Core,Barbell,Compound,Squat,Strength/Hypertrophy,3,12,Intermediate,No
+EX0026,Front Squat,Quads,Glutes;Core;Upper Back,Barbell,Compound,Squat,Strength/Hypertrophy,3,10,Advanced,No
+EX0027,Leg Press,Quads,Glutes;Hamstrings,Machine,Compound,Squat,Strength/Hypertrophy,8,20,Beginner,No
+EX0028,Hack Squat,Quads,Glutes,Machine,Compound,Squat,Hypertrophy,6,15,Intermediate,No
+EX0029,Bulgarian Split Squat,Quads,Glutes;Hamstrings,Dumbbell,Compound,Squat,Hypertrophy,6,15,Intermediate,No
+EX0030,Walking Lunge,Quads,Glutes;Hamstrings,Dumbbell,Compound,Squat,Hypertrophy,8,24,Beginner,No
+EX0031,Leg Extension,Quads,,Machine,Isolation,Legs,Hypertrophy,10,25,Beginner,No
+EX0032,Seated Leg Curl,Hamstrings,Calves,Machine,Isolation,Legs,Hypertrophy,10,20,Beginner,No
+EX0033,Lying Leg Curl,Hamstrings,Calves,Machine,Isolation,Legs,Hypertrophy,10,20,Beginner,No
+EX0034,Hip Thrust,Glutes,Hamstrings;Quads,Barbell,Compound,Hinge,Hypertrophy,6,15,Intermediate,No
+EX0035,Standing Calf Raise,Calves,,Machine,Isolation,Legs,Hypertrophy/Endurance,10,30,Beginner,No
+EX0036,Seated Calf Raise,Calves,,Machine,Isolation,Legs,Hypertrophy/Endurance,12,35,Beginner,No
+EX0037,Plank,Core,Shoulders;Glutes,Bodyweight,Isometric,Core,Endurance,20,90,Beginner,Yes
+EX0038,Hanging Leg Raise,Core,Hip Flexors,Bodyweight,Compound,Core,Hypertrophy,6,20,Intermediate,Yes
+EX0039,Cable Crunch,Core,Hip Flexors,Cable,Isolation,Core,Hypertrophy,10,25,Beginner,No
+EX0040,Ab Wheel Rollout,Core,Shoulders;Lats,Bodyweight,Compound,Core,Strength,5,15,Intermediate,Yes
+EX0041,Treadmill Run,Cardio,Legs,Machine,Cardio,Cardio,Endurance,5,45,Beginner,Yes
+EX0042,StairMaster,Cardio,Glutes;Quads;Calves,Machine,Cardio,Cardio,Endurance,5,40,Beginner,Yes
+EX0043,Smith Machine Bench Press,Chest,Triceps;Front Delts,Smith Machine,Compound,Push,Hypertrophy,6,12,Beginner,No
+EX0044,Smith Machine Squat,Quads,Glutes;Hamstrings,Smith Machine,Compound,Squat,Hypertrophy,6,15,Beginner,No
+EX0045,Machine Shoulder Press,Shoulders,Triceps,Machine,Compound,Push,Hypertrophy,8,15,Beginner,No
+EX0046,Trap Bar Deadlift,Back,Quads;Glutes;Hamstrings,Trap Bar,Compound,Hinge,Strength,3,8,Intermediate,No
+EX0047,Goblet Squat,Quads,Glutes;Core,Dumbbell,Compound,Squat,Hypertrophy,8,20,Beginner,No
+EX0001, Barbell Bench Press ,Chest,Triceps;Front Delts,Barbell,Compound,Push,Strength/Hypertrophy,3,12,Intermediate,No
+ex_0008,Dumbbell Lateral Raise,shoulders,Upper Traps,Dumbbell,Isolation,Push,Hypertrophy,10,25,Beginner,No

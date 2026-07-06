@@ -1,0 +1,18 @@
+gym_log_warehouse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: gym.duckdb
+      threads: 4
+
+    prod:
+      type: snowflake
+      account: your_account
+      user: your_user
+      password: your_password
+      role: your_role
+      database: GYM
+      warehouse: COMPUTE_WH
+      schema: RAW
+      threads: 4
