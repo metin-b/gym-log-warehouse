@@ -1,0 +1,17 @@
+models:
+  - name: stg_users
+    description: one unique user per row
+    columns:
+      - name: user_id
+        description: PK
+        data_tests:
+          - unique
+          - not_null
+      - name: gender
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ['Male', 'Female']
+      - name: experience_level_at_signup
+        data_tests:
+          - not_null

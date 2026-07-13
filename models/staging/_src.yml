@@ -1,0 +1,9 @@
+version: 2
+
+sources:
+  - name: raw
+    tables:
+      - name: exercises
+      - name: body_measurements
+      - name: users
+      - name: workout_sets
