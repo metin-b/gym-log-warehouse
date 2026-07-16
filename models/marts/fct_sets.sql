@@ -1,3 +1,5 @@
+{{ config(materialized='incremental', unique_key='set_key') }}
+
 with sets as (
     select 
     set_id, 
@@ -8,8 +10,13 @@ with sets as (
     set_index, 
     weight_kg, 
     reps, 
-    rpe
+    rpe,
+    logged_at,
+    notes
     from {{ ref('stg_workout_sets') }}
+    {% if is_incremental() %}
+    where workout_date > (select max(workout_date) from {{ this }})
+    {% endif %}
 ),
 joined as (
     select
@@ -23,6 +30,8 @@ joined as (
         s.weight_kg, 
         s.reps, 
         s.rpe,
+        s.logged_at,
+        s.notes,
         du.bodyweight_kg as bodyweight_at_time_kg,
         de.is_bodyweight, 
         de.is_cardio, 
@@ -44,6 +53,8 @@ select
     weight_kg, 
     reps, 
     rpe,
+    logged_at,
+    notes,
     round(case
         when is_isometric then null
         when is_bodyweight then bodyweight_at_time_kg * reps
