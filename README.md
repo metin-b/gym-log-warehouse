@@ -1,30 +1,86 @@
 # Gym Log Warehouse
 
-A local data warehouse project that turns raw gym workout logs into cleaned, tested, analytics-ready tables.
+Turns messy gym-training logs into a clean dbt star schema on DuckDB, then answers three
+questions about training progress.
 
-The project starts with CSV files for users, exercises, body measurements, and workout sets. Python loads the raw files into DuckDB, and dbt is used to clean, test, and model the data into staging, mart, and analytics layers.
+**Central design decision:** the *point-in-time join* — every set is attributed to the
+athlete's bodyweight as it was on the day the set was performed. Bodyweight is modeled as a
+Type-2 slowly-changing dimension, and each fact row joins into its correct history window.
 
-The main analysis goal is to track workout volume, strength progression, and relative strength over time. A key modeling challenge is connecting each workout set to the user's bodyweight at the time of the workout, rather than using only their latest bodyweight.
+## Stack
 
-## Tech Stack
+DuckDB · dbt-fusion · Python · Streamlit
 
-* Python
-* DuckDB
-* dbt
-* SQL
-* Snowflake
-* Streamlit
+## The three questions
 
-## Project Structure
+| Mart | Question | Technique |
+|---|---|---|
+| `mart_monthly_volume` | Volume trend per muscle group | 3-month moving average |
+| `mart_strength_progression` | Best-effort progress per exercise | running max (PR line) |
+| `mart_relative_strength` | Strength relative to bodyweight | SCD2 point-in-time join |
 
-```text
-raw_data/   Raw CSV files
-load/       Scripts for loading raw data
-models/     dbt models for staging, marts, and analytics
-tests/      dbt tests
-docs/       Project documentation
+## Pipeline
+
+```
+raw_data/*.csv
+   ▼  load/load_raw_duckdb.py
+raw          source tables, loaded as-is (all varchar)
+   ▼  dbt
+staging      one cleaned view per source (units, junk, dedupe)
+   ▼
+marts        star schema — dim_exercise, dim_date, dim_user (SCD2), fct_sets
+   ▼
+analytics    the three questions (window functions)
+   ▼
+streamlit_app.py
 ```
 
-## Current Status
+**Key facts**
 
-Initial project skeleton and local DuckDB setup.
+- `fct_sets` grain: one row per logged set.
+- `dim_user` is SCD2 on bodyweight (`valid_from` / `valid_to`).
+- `fct_sets` is incremental on a `workout_date` watermark — daily runs process only new rows.
+
+## Setup
+
+Requires Python 3.10+ and dbt-fusion (installed separately).
+
+```bash
+git clone <repo-url> && cd gym-log
+pip install -r requirements.txt
+```
+
+Create `~/.dbt/profiles.yml` (use an absolute path, or run from the project root):
+
+```yaml
+gym_log_warehouse:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: gym.duckdb
+      schema: main
+```
+
+Build and run:
+
+```bash
+python load/load_raw_duckdb.py   # build raw.* from the CSVs
+dbt build                        # staging → marts → analytics + tests
+streamlit run streamlit_app.py   # dashboard
+```
+
+`gym.duckdb` is a build artifact (not committed) — these steps regenerate it from the CSVs,
+so the project rebuilds cleanly on any machine.
+
+## Tests & docs
+
+```bash
+dbt build          # every model + 47 data tests
+dbt docs generate  # catalog + lineage graph
+dbt docs serve     # browse models and the DAG
+```
+
+Quality is enforced in dbt: generic tests plus custom singular tests, including two SCD2
+invariants on `dim_user` — one current version per athlete, and no overlapping validity
+windows.

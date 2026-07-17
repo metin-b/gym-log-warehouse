@@ -1,0 +1,9 @@
+# Python dependencies for the Gym Log Warehouse project.
+#   pip install -r requirements.txt
+#
+# dbt is NOT installed via pip here — this project uses dbt-fusion,
+# installed separately (see README "Setup"). Tested with dbt-fusion 2.0.0-preview.
+
+duckdb>=1.0
+pandas>=2.0
+streamlit>=1.30
