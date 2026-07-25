@@ -1,4 +1,4 @@
-{{ config(materialized='incremental', unique_key='set_key') }}
+{{ config(materialized='incremental', unique_key='set_key', incremental_strategy='delete+insert') }}
 
 with sets as (
     select 
@@ -15,7 +15,7 @@ with sets as (
     notes
     from {{ ref('stg_workout_sets') }}
     {% if is_incremental() %}
-    where workout_date > (select max(workout_date) from {{ this }})
+    where workout_date >= (select max(workout_date) from {{ this }})
     {% endif %}
 ),
 joined as (
