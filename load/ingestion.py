@@ -288,9 +288,9 @@ def load_raw_data(db_path: str | Path = "gym.duckdb", raw_dir: str | Path = "raw
             watermark_after = update_watermark(con)
             mode = "incremental"
 
-        con.execute("COMMIT")
-
         complete_pipeline_run(con, run_id, rows_read, rows_inserted, watermark_after)
+        
+        con.execute("COMMIT")
 
         return RawLoadResult(
             mode=mode,

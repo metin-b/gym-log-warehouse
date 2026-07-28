@@ -15,7 +15,7 @@ with sets as (
     notes
     from {{ ref('stg_workout_sets') }}
     {% if is_incremental() %}
-    where workout_date >= (select max(workout_date) from {{ this }})
+    where logged_at >= (select max(logged_at ) from {{ this }})
     {% endif %}
 ),
 joined as (

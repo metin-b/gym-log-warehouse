@@ -1,86 +1,127 @@
 # Gym Log Warehouse
 
-Turns messy gym-training logs into a clean dbt star schema on DuckDB, then answers three
-questions about training progress.
+A local data engineering project that transforms raw gym-training CSV files into an analytics-ready warehouse using Python, DuckDB, dbt, and Streamlit.
 
-**Central design decision:** the *point-in-time join* — every set is attributed to the
-athlete's bodyweight as it was on the day the set was performed. Bodyweight is modeled as a
-Type-2 slowly-changing dimension, and each fact row joins into its correct history window.
+## Architecture
 
-## Stack
-
-DuckDB · dbt-fusion · Python · Streamlit
-
-## The three questions
-
-| Mart | Question | Technique |
-|---|---|---|
-| `mart_monthly_volume` | Volume trend per muscle group | 3-month moving average |
-| `mart_strength_progression` | Best-effort progress per exercise | running max (PR line) |
-| `mart_relative_strength` | Strength relative to bodyweight | SCD2 point-in-time join |
-
-## Pipeline
-
-```
-raw_data/*.csv
-   ▼  load/load_raw_duckdb.py
-raw          source tables, loaded as-is (all varchar)
-   ▼  dbt
-staging      one cleaned view per source (units, junk, dedupe)
-   ▼
-marts        star schema — dim_exercise, dim_date, dim_user (SCD2), fct_sets
-   ▼
-analytics    the three questions (window functions)
-   ▼
-streamlit_app.py
+```text
+CSV source files
+    ↓
+Python ingestion
+    ↓
+DuckDB raw tables
+    ↓
+dbt staging views
+    ↓
+Star schema
+    ↓
+Analytics marts
+    ↓
+Streamlit dashboard
 ```
 
-**Key facts**
+## Data Model
 
-- `fct_sets` grain: one row per logged set.
-- `dim_user` is SCD2 on bodyweight (`valid_from` / `valid_to`).
-- `fct_sets` is incremental on a `workout_date` watermark — daily runs process only new rows.
+The warehouse contains:
 
-## Setup
+* `dim_user` — Type 2 slowly changing dimension for bodyweight history
+* `dim_exercise`
+* `dim_date`
+* `fct_sets` — one row per logged workout set
 
-Requires Python 3.10+ and dbt-fusion (installed separately).
+Analytics marts include:
 
-```bash
-git clone <repo-url> && cd gym-log
-pip install -r requirements.txt
+* `mart_monthly_volume`
+* `mart_strength_progression`
+* `mart_relative_strength`
+
+Workout sets use a point-in-time join to match each set with the athlete’s bodyweight on the date of the workout.
+
+## Incremental Loading
+
+Small reference tables use full refreshes:
+
+* `exercises`
+* `users`
+* `body_measurements`
+
+The growing `workout_sets` table uses watermark-based incremental ingestion.
+
+The loader:
+
+* uses `logged_at` as the watermark
+* prevents duplicates with `set_id`
+* supports multiple rows sharing the same timestamp
+* deduplicates repeated IDs in incoming files
+* updates the watermark only after a successful load
+* rolls back failed loads
+* records executions in `raw.pipeline_runs`
+
+`fct_sets` is also incremental and uses dbt’s `delete+insert` strategy with `set_key` as its unique key.
+
+## Run the Project
+
+Create and activate a virtual environment:
+
+```powershell
+python -m venv .venv
+.venv\Scripts\Activate.ps1
 ```
 
-Create `~/.dbt/profiles.yml` (use an absolute path, or run from the project root):
+Install dependencies:
 
-```yaml
-gym_log_warehouse:
-  target: dev
-  outputs:
-    dev:
-      type: duckdb
-      path: gym.duckdb
-      schema: main
+```powershell
+python -m pip install -r requirements.txt
+python -m pip install -r requirements-dev.txt
+dbt deps
 ```
 
-Build and run:
+Run the complete pipeline:
 
-```bash
-python load/load_raw_duckdb.py   # build raw.* from the CSVs
-dbt build                        # staging → marts → analytics + tests
-streamlit run streamlit_app.py   # dashboard
+```powershell
+python -m pipeline.run
 ```
 
-`gym.duckdb` is a build artifact (not committed) — these steps regenerate it from the CSVs,
-so the project rebuilds cleanly on any machine.
+Run a full rebuild:
 
-## Tests & docs
-
-```bash
-dbt build          # every model + 47 data tests
-dbt docs generate  # catalog + lineage graph
-dbt docs serve     # browse models and the DAG
+```powershell
+python -m pipeline.run --full-refresh
 ```
 
-Quality is enforced in dbt: generic tests plus custom singular tests, including two SCD2
-invariants on `dim_user` — one current version per athlete, and no overlapping validity
-windows.
+Launch the dashboard:
+
+```powershell
+streamlit run streamlit_app.py
+```
+
+## Testing
+
+The project includes dbt data tests and Python integration tests covering:
+
+* uniqueness and required fields
+* foreign-key relationships
+* workout value bounds
+* SCD2 validity windows
+* idempotent reruns
+* incremental batch loading
+* duplicate handling
+* rollback and watermark protection
+
+```powershell
+python -m pytest -v
+```
+
+## Validation
+
+A clean full-refresh run:
+
+* read 65,772 workout rows
+* loaded 65,623 unique sets
+* built all dbt models
+* passed all five Python integration tests
+
+Running the same source again inserted zero rows, confirming idempotency.
+
+## Limitation
+
+Because the source is a single CSV file, DuckDB must scan the entire file before applying the watermark filter. A production version would use partitioned files or an operational database with an indexed `updated_at` column.
