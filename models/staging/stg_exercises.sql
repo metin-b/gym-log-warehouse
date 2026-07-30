@@ -6,7 +6,11 @@ with records as (
             order by case when exercise_name = trim(exercise_name) then 0 else 1 end
         ) as rn
     from {{source('raw', 'exercises')}}
+    {% if target.type == 'snowflake' %}
+    where regexp_like(exercise_id, '^EX[0-9]{4}$')
+    {% else %}
     where regexp_matches(exercise_id, '^EX[0-9]{4}$')
+    {% endif %}
 )
 select
     exercise_id,

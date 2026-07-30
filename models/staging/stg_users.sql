@@ -34,7 +34,9 @@ app_version_at_signup
 FROM (
     SELECT
     *,
-    row_number() over(partition by user_id) dups
+    row_number() over(
+        partition by user_id
+        order by user_id
+    ) dups
     FROM {{source('raw', 'users')}}
 )t WHERE dups = 1
-

@@ -1,36 +1,31 @@
 # Gym Log Warehouse
 
-A data engineering project that transforms raw gym-training CSV files into an analytics-ready warehouse using Python, DuckDB, dbt, SQL, and Streamlit.
+A data engineering project that transforms gym-training CSV files into an analytics-ready warehouse using Python, DuckDB, Snowflake, dbt, SQL, and Streamlit.
 
 ## Architecture
 
 ```text
-CSV source files
-    ↓
-Python ingestion
-    ↓
-DuckDB raw tables
-    ↓
+CSV files
+   ↓
+Python ingestion / Snowflake stage
+   ↓
+DuckDB or Snowflake raw tables
+   ↓
 dbt staging models
-    ↓
-Dimensions and fact table
-    ↓
+   ↓
+Dimensions + fact table
+   ↓
 Analytics marts
-    ↓
+   ↓
 Streamlit dashboard
 ```
 
 ## Data Model
 
-The warehouse contains:
-
 - `dim_user` — Type 2 slowly changing dimension for bodyweight history
 - `dim_exercise` — exercise attributes
 - `dim_date` — calendar attributes
 - `fct_sets` — one row per workout set
-
-Analytics marts:
-
 - `mart_monthly_volume`
 - `mart_strength_progression`
 - `mart_relative_strength`
@@ -39,33 +34,26 @@ Workout sets use a point-in-time join to match each set with the user's bodyweig
 
 ## Incremental Loading
 
-Reference tables use full refreshes:
+Reference tables use full refreshes, while `workout_sets` uses `logged_at` as a watermark.
 
-- `exercises`
-- `users`
-- `body_measurements`
+The loader prevents duplicate `set_id` values, supports rows sharing the same timestamp, updates the watermark only after a successful transaction, and records pipeline runs.
 
-The growing `workout_sets` table uses watermark-based incremental ingestion.
+`fct_sets` is also incremental and uses `set_key` as its unique key.
 
-The loader:
+## Snowflake Migration
 
-- uses `logged_at` as the watermark
-- prevents duplicates with `set_id`
-- supports multiple rows with the same timestamp
-- updates the watermark only after a successful load
-- rolls back failed transactions
-- records runs in `raw.pipeline_runs`
+The original DuckDB warehouse was migrated to Snowflake using:
 
-`fct_sets` is also incremental and uses dbt's `delete+insert` strategy with `set_key` as its unique key.
+- an internal stage
+- `PUT` and `COPY INTO`
+- raw tables in `GYM.RAW`
+- dbt models in `GYM.ANALYTICS`
 
-## Run the Project
+Snowflake and DuckDB produced matching row counts across all staging models, dimensions, the fact table, and analytics marts.
 
-Create and activate a virtual environment:
+A repeated Snowflake analytics query improved from about 1.0 second to 34 milliseconds through result-cache reuse.
 
-```powershell
-python -m venv .venv
-.venv\Scripts\Activate.ps1
-```
+## Run
 
 Install dependencies:
 
@@ -75,16 +63,22 @@ python -m pip install -r requirements-dev.txt
 dbt deps
 ```
 
-Run the pipeline:
+Run the DuckDB pipeline:
 
 ```powershell
 python -m pipeline.run
 ```
 
-Run a full rebuild:
+Run a full DuckDB rebuild:
 
 ```powershell
 python -m pipeline.run --full-refresh
+```
+
+Run dbt against Snowflake:
+
+```powershell
+dbt build --target snowflake
 ```
 
 Launch the dashboard:
@@ -93,36 +87,25 @@ Launch the dashboard:
 streamlit run streamlit_app.py
 ```
 
-## Testing
+Snowflake setup scripts are under:
 
-The project includes dbt data tests and Python integration tests covering:
-
-- uniqueness and required fields
-- foreign-key relationships
-- value bounds
-- SCD2 validity windows
-- idempotent reruns
-- incremental loading
-- duplicate handling
-- rollback and watermark protection
-
-Run the Python tests:
-
-```powershell
-python -m pytest -v
+```text
+snowflake/
+├── 00_setup.sql
+├── 01_raw_tables.sql
+└── 02_load_raw.sql
 ```
 
 ## Validation
 
-A full-refresh run:
+- 65,772 workout rows read
+- 65,623 unique sets loaded
+- 11 dbt models built
+- 47 dbt tests run
+- 5 Python integration tests passed
+- DuckDB and Snowflake outputs reconciled successfully
 
-- read 65,772 workout rows
-- loaded 65,623 unique sets
-- built all dbt models
-- passed all five Python integration tests
+## Limitations
 
-Running the same source again inserted zero rows, confirming idempotency.
-
-## Limitation
-
-Because the workout source is a single CSV file, DuckDB scans the file before applying the watermark filter. A larger implementation could use partitioned files or a source database with an indexed update timestamp.
+- The local DuckDB path scans the source CSV before applying the watermark filter.
+- The project does not include production orchestration or automated cloud deployment.
