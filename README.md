@@ -51,7 +51,9 @@ The original DuckDB warehouse was migrated to Snowflake using:
 
 Snowflake and DuckDB produced matching row counts across all staging models, dimensions, the fact table, and analytics marts.
 
-A repeated Snowflake analytics query improved from about 1.0 second to 34 milliseconds through result-cache reuse.
+A repeated analytics query returned in 34 milliseconds instead of about 1.0 second because Snowflake served it from the result cache without running it. That shows caching, not a faster query.
+
+The incremental loader, watermark and run log run on DuckDB only; on Snowflake each load is a full `COPY INTO`. Design decisions and their trade-offs are in `decisions.md`.
 
 ## Run
 
@@ -108,4 +110,8 @@ snowflake/
 ## Limitations
 
 - The local DuckDB path scans the source CSV before applying the watermark filter.
+- A set logged before the watermark but arriving in a later file is skipped permanently. The loader assumes sets arrive as soon as they're logged.
+- A newer version of a set (same `set_id`, later `logged_at`) wins within one file, but across files the first version loaded is kept.
+- `logged_at` stays text through staging, so `fct_sets`' incremental filter compares strings; it's correct only while every value uses the same format.
+- If the loader process is killed outright, its `raw.pipeline_runs` row stays `running`; the data is unaffected.
 - The project does not include production orchestration or automated cloud deployment.
